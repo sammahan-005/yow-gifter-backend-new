@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - include:
+      file: db/changelog/001-users-and-profiles.yaml
+  - include:
+      file: db/changelog/002-donations-and-images.yaml
+  - include:
+      file: db/changelog/003-messaging.yaml
+  - include:
+      file: db/changelog/004-notifications.yaml
+  - include:
+      file: db/changelog/005-appointments.yaml
