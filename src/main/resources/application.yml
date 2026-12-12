@@ -1,0 +1,37 @@
+server:
+  port: ${APP_PORT:8080}
+
+spring:
+  application:
+    name: yow-gifter-backend
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:yow-gifter-backend}
+    username: ${DB_USERNAME:yow-gifter-backend}
+    password: ${DB_PASSWORD:}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  liquibase:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/${DB_NAME:yow-gifter-backend}
+    user: ${DB_USERNAME:yow-gifter-backend}
+    password: ${DB_PASSWORD:}
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+
+yowyob:
+  kernel:
+    base-url: ${KERNEL_BASE_URL:https://kernel-core.yowyob.com}
+    client-id: ${KERNEL_CLIENT_ID:yow-gifter-backend}
+    api-key: ${KERNEL_API_KEY:}
+    tenant-id: ${KERNEL_TENANT_ID:11111111-1111-1111-1111-111111111111}
+

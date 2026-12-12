@@ -1,0 +1,50 @@
+project:
+  name: yow-gifter-backend
+  type: kernel-consumer
+  architecture: hexagonal
+  standardVersion: 0.1.0
+  blueprint: backend-spring-hexagonal
+  blueprintVersion: 0.1.0
+  repository:
+    organization: yowyob
+    branch: main
+
+runtime:
+  language: java
+  java: 25
+  springBoot: 4.0.6
+  buildTool: maven
+
+stack:
+  web: mvc
+  persistence: jpa
+  database: postgresql
+  migration: liquibase
+  cache: redis
+  messaging: kafka
+  search: elasticsearch
+
+infrastructure:
+  network: yowyob
+  capabilities:
+    postgresql: shared
+    redis: shared
+    kafka: shared
+    elasticsearch: external
+    minio: disabled
+deployment:
+  mode: docker-compose
+  domain: demo.yowyob.com
+  pathPrefix: /demo-api
+
+kernel:
+  enabled: true
+  baseUrl: https://kernel-core.yowyob.com
+  tenantId: 11111111-1111-1111-1111-111111111111
+  clientId: yow-gifter-backend
+  consumedServices:
+    - AUTH
+    - ROLES
+    - ADMINISTRATION
+    - RESOURCE
+    - NOTIFICATION

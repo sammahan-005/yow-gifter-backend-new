@@ -1,0 +1,42 @@
+lock:
+  generatedAt: 2026-12-12T14:54:31.665Z
+  initializrVersion: 4.3.0
+  templates:
+    backend-spring-hexagonal: 0.1.0
+  generatedFiles:
+    - README.md
+    - pom.xml
+    - Dockerfile
+    - docker-compose.yml
+    - docker-compose.prod.yml
+    - .env.example
+    - scripts/check-production-compose.sh
+    - .github/workflows/ci.yml
+    - .github/workflows/docker-publish.yml
+    - .github/workflows/deploy.yml
+    - .yowyob/project.yaml
+    - .yowyob/lock.yaml
+    - .yowyob/infrastructure.yaml
+    - src/main/resources/application.yml
+    - src/main/java/**/application/port/in/ManageSampleItemsUseCase.java
+    - src/main/java/**/application/port/out/SampleItemRepositoryPort.java
+    - src/main/java/**/application/service/SampleItemApplicationService.java
+    - src/main/java/**/adapter/in/web/SampleItemController.java
+    - src/main/java/**/adapter/in/web/ApiExceptionHandler.java
+    - src/main/java/**/adapter/out/persistence/SampleItemEntity.java
+    - src/main/java/**/adapter/out/persistence/SampleItemJpaRepository.java
+    - src/main/java/**/adapter/out/persistence/SampleItemRepositoryAdapter.java
+    - src/test/java/**/adapter/in/web/SampleItemControllerTest.java
+    - .yowyob/features.json
+    - FEATURES.md
+    - src/main/java/com/yowyob/demo/config/RedisRuntimeProperties.java
+    - src/main/java/com/yowyob/demo/config/KafkaRuntimeProperties.java
+    - src/main/java/com/yowyob/demo/config/ElasticsearchRuntimeProperties.java
+    - src/main/resources/application-yowyob-features.yml
+    - src/main/java/com/yowyob/demo/adapter/out/kernel/KernelRestClientConfiguration.java
+    - src/main/java/com/yowyob/demo/adapter/out/kernel/AuthKernelClient.java
+    - src/main/java/com/yowyob/demo/adapter/out/kernel/RolesKernelClient.java
+    - src/main/java/com/yowyob/demo/adapter/out/kernel/AdministrationKernelClient.java
+    - src/main/java/com/yowyob/demo/adapter/out/kernel/ResourceKernelClient.java
+    - src/main/java/com/yowyob/demo/adapter/out/kernel/NotificationKernelClient.java
+    - API_USAGE.md
