@@ -46,6 +46,7 @@ public class DonationService {
         this.donationImageService = donationImageService;
     }
 
+    @Transactional(readOnly = true)
     public Page<DonationDto> getAvailableDonations(
             Long categoryId, String neighborhood, String keyword, DonationStatus status, Pageable pageable
     ) {
@@ -80,12 +81,14 @@ public class DonationService {
         return donationRepository.findAll(spec, pageable).map(this::mapToDonationDto);
     }
 
+    @Transactional(readOnly = true)
     public DonationDto getDonationById(Long id) {
         DonationEntity donation = donationRepository.findById(id)
                 .orElseThrow(() -> new ResourceNotFoundException("Don introuvable avec l'identifiant : " + id));
         return mapToDonationDto(donation);
     }
 
+    @Transactional(readOnly = true)
     public List<DonationDto> getDonationsByDonor(String userEmail) {
         UserEntity donor = getUserByEmail(userEmail);
         return donationRepository.findByDonorIdOrderByCreatedAtDesc(donor.getId())

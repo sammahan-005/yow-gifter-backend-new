@@ -60,7 +60,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/v1/donations/my").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/v1/donations/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/v1/users/*/public").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/v1/users/**/avatar").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/v1/users/*/avatar").permitAll()
                         .requestMatchers("/uploads/**").permitAll()
 
                         // Routes protégées
