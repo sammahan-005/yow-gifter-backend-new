@@ -29,7 +29,7 @@ public class PushNotificationService {
 
     private final PushSubscriptionJpaRepository repository;
     private final UserJpaRepository userRepository;
-    private final ObjectMapper objectMapper;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Value("${app.push.public-key:}")
     private String publicKey;
@@ -42,14 +42,9 @@ public class PushNotificationService {
 
     private PushService pushService;
 
-    public PushNotificationService(
-            PushSubscriptionJpaRepository repository,
-            UserJpaRepository userRepository,
-            ObjectMapper objectMapper
-    ) {
+    public PushNotificationService(PushSubscriptionJpaRepository repository, UserJpaRepository userRepository) {
         this.repository = repository;
         this.userRepository = userRepository;
-        this.objectMapper = objectMapper;
     }
 
     @PostConstruct
