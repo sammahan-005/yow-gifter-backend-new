@@ -57,6 +57,7 @@ public class AppointmentService {
         this.notificationService = notificationService;
     }
 
+    @Transactional(readOnly = true)
     public List<AppointmentDto> getMyAppointments(String userEmail) {
         UserEntity user = getUserByEmail(userEmail);
         return appointmentRepository.findUserAppointments(user.getId())
@@ -113,6 +114,7 @@ public class AppointmentService {
         return mapToDto(appointment, user);
     }
 
+    @Transactional(readOnly = true)
     public String getHandoverCode(Long appointmentId, String userEmail) {
         UserEntity user = getUserByEmail(userEmail);
         AppointmentEntity appointment = appointmentRepository.findById(appointmentId)

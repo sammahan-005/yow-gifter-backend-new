@@ -157,6 +157,7 @@ public class RequestFifoService {
         }
     }
 
+    @Transactional(readOnly = true)
     public List<RequestDto> getQueueForDonation(Long donationId) {
         List<RequestEntity> list = requestRepository.findByDonationIdOrderByRequestedAtAsc(donationId);
         List<RequestDto> result = new ArrayList<>();
@@ -169,6 +170,7 @@ public class RequestFifoService {
         return result;
     }
 
+    @Transactional(readOnly = true)
     public List<RequestDto> getUserRequests(String userEmail) {
         UserEntity user = getUserByEmail(userEmail);
         List<RequestEntity> userRequests = requestRepository.findByBeneficiaryIdOrderByCreatedAtDesc(user.getId());

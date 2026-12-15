@@ -45,6 +45,7 @@ public class MessagingService {
         this.notificationService = notificationService;
     }
 
+    @Transactional(readOnly = true)
     public List<ConversationDto> getUserConversations(String userEmail) {
         UserEntity user = getUserByEmail(userEmail);
         List<ConversationEntity> conversations = conversationRepository.findUserConversations(user.getId());
