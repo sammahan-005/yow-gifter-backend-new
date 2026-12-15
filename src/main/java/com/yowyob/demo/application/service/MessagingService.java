@@ -10,6 +10,7 @@ import com.yowyob.demo.adapter.out.persistence.repository.ConversationJpaReposit
 import com.yowyob.demo.adapter.out.persistence.repository.DonationImageJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.MessageJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.UserJpaRepository;
+import com.yowyob.demo.domain.model.enums.DonationStatus;
 import com.yowyob.demo.domain.model.enums.NotificationType;
 import java.util.ArrayList;
 import java.util.List;
@@ -118,6 +119,13 @@ public class MessagingService {
         }
 
         ConversationEntity conversation = getConversationAndVerifyAccess(conversationId, userEmail);
+        DonationStatus donationStatus = conversation.getDonation().getStatus();
+        if (donationStatus == DonationStatus.GIVEN || donationStatus == DonationStatus.SUSPENDED) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Ce don n'est plus actif, la conversation est clôturée."
+            );
+        }
         UserEntity sender = getUserByEmail(userEmail);
 
         MessageEntity message = new MessageEntity();
