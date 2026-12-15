@@ -25,11 +25,17 @@ public class NotificationService {
 
     private final NotificationJpaRepository notificationRepository;
     private final UserJpaRepository userRepository;
+    private final PushNotificationService pushNotificationService;
     private final Map<Long, SseEmitter> emitters = new ConcurrentHashMap<>();
 
-    public NotificationService(NotificationJpaRepository notificationRepository, UserJpaRepository userRepository) {
+    public NotificationService(
+            NotificationJpaRepository notificationRepository,
+            UserJpaRepository userRepository,
+            PushNotificationService pushNotificationService
+    ) {
         this.notificationRepository = notificationRepository;
         this.userRepository = userRepository;
+        this.pushNotificationService = pushNotificationService;
     }
 
     public List<NotificationDto> getMyNotifications(String userEmail) {
@@ -73,6 +79,7 @@ public class NotificationService {
 
         NotificationEntity saved = notificationRepository.save(notification);
         broadcast(user.getId(), mapToDto(saved));
+        pushNotificationService.sendPush(user.getId(), title, body, link);
         return saved;
     }
 

@@ -9,15 +9,18 @@ import com.yowyob.demo.adapter.in.web.dto.AppointmentDto;
 import com.yowyob.demo.adapter.out.persistence.entity.AppointmentEntity;
 import com.yowyob.demo.adapter.out.persistence.entity.ConversationEntity;
 import com.yowyob.demo.adapter.out.persistence.entity.DonationEntity;
+import com.yowyob.demo.adapter.out.persistence.entity.RequestEntity;
 import com.yowyob.demo.adapter.out.persistence.entity.UserEntity;
 import com.yowyob.demo.adapter.out.persistence.repository.AppointmentJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.ConversationJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.DonationImageJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.DonationJpaRepository;
+import com.yowyob.demo.adapter.out.persistence.repository.RequestJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.UserJpaRepository;
 import com.yowyob.demo.domain.model.enums.AppointmentStatus;
 import com.yowyob.demo.domain.model.enums.DonationStatus;
 import com.yowyob.demo.domain.model.enums.NotificationType;
+import com.yowyob.demo.domain.model.enums.RequestStatus;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
@@ -43,6 +46,8 @@ class AppointmentServiceTest {
     private DonationJpaRepository donationRepository;
     @Mock
     private DonationImageJpaRepository donationImageRepository;
+    @Mock
+    private RequestJpaRepository requestRepository;
     @Mock
     private NotificationService notificationService;
 
@@ -117,16 +122,25 @@ class AppointmentServiceTest {
         appointment.setStatus(AppointmentStatus.SCHEDULED);
         appointment.setHandoverCode("ABCD1234");
 
+        RequestEntity request = new RequestEntity();
+        request.setId(40L);
+        request.setDonation(donation);
+        request.setBeneficiary(beneficiary);
+        request.setStatus(RequestStatus.PRIORITY);
+
         when(userRepository.findByEmail("donor@yowgifter.cm")).thenReturn(Optional.of(donor));
         when(appointmentRepository.findById(30L)).thenReturn(Optional.of(appointment));
         when(appointmentRepository.save(any(AppointmentEntity.class))).thenAnswer(inv -> inv.getArgument(0));
+        when(requestRepository.findByDonationIdAndBeneficiaryId(10L, 2L)).thenReturn(Optional.of(request));
         when(donationImageRepository.findByDonationIdOrderByCreatedAtAsc(10L)).thenReturn(List.of());
 
         AppointmentDto dto = appointmentService.confirmHandover(30L, "abcd1234", "donor@yowgifter.cm");
 
         assertEquals("COMPLETED", dto.status());
         assertEquals(DonationStatus.GIVEN, donation.getStatus());
+        assertEquals(RequestStatus.COMPLETED, request.getStatus());
         verify(donationRepository).save(donation);
+        verify(requestRepository).save(request);
         verify(notificationService, times(2)).create(any(), eq(NotificationType.DONATION_GIVEN), any(), any(), any());
     }
 

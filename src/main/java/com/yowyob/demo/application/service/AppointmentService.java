@@ -10,10 +10,12 @@ import com.yowyob.demo.adapter.out.persistence.repository.AppointmentJpaReposito
 import com.yowyob.demo.adapter.out.persistence.repository.ConversationJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.DonationImageJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.DonationJpaRepository;
+import com.yowyob.demo.adapter.out.persistence.repository.RequestJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.UserJpaRepository;
 import com.yowyob.demo.domain.model.enums.AppointmentStatus;
 import com.yowyob.demo.domain.model.enums.DonationStatus;
 import com.yowyob.demo.domain.model.enums.NotificationType;
+import com.yowyob.demo.domain.model.enums.RequestStatus;
 import java.security.SecureRandom;
 import java.time.Instant;
 import java.time.temporal.ChronoUnit;
@@ -39,6 +41,7 @@ public class AppointmentService {
     private final UserJpaRepository userRepository;
     private final DonationJpaRepository donationRepository;
     private final DonationImageJpaRepository donationImageRepository;
+    private final RequestJpaRepository requestRepository;
     private final NotificationService notificationService;
 
     public AppointmentService(
@@ -47,6 +50,7 @@ public class AppointmentService {
             UserJpaRepository userRepository,
             DonationJpaRepository donationRepository,
             DonationImageJpaRepository donationImageRepository,
+            RequestJpaRepository requestRepository,
             NotificationService notificationService
     ) {
         this.appointmentRepository = appointmentRepository;
@@ -54,6 +58,7 @@ public class AppointmentService {
         this.userRepository = userRepository;
         this.donationRepository = donationRepository;
         this.donationImageRepository = donationImageRepository;
+        this.requestRepository = requestRepository;
         this.notificationService = notificationService;
     }
 
@@ -154,6 +159,11 @@ public class AppointmentService {
         donationRepository.save(donation);
 
         ConversationEntity conversation = appointment.getConversation();
+        requestRepository.findByDonationIdAndBeneficiaryId(donation.getId(), conversation.getBeneficiary().getId())
+                .ifPresent(req -> {
+                    req.setStatus(RequestStatus.COMPLETED);
+                    requestRepository.save(req);
+                });
         notificationService.create(
                 conversation.getDonor(),
                 NotificationType.DONATION_GIVEN,

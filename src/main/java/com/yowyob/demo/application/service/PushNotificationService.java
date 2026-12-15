@@ -1,14 +1,15 @@
 package com.yowyob.demo.application.service;
 
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.yowyob.demo.adapter.in.web.dto.PushSubscriptionRequest;
 import com.yowyob.demo.adapter.out.persistence.entity.PushSubscriptionEntity;
 import com.yowyob.demo.adapter.out.persistence.entity.UserEntity;
 import com.yowyob.demo.adapter.out.persistence.repository.PushSubscriptionJpaRepository;
 import com.yowyob.demo.adapter.out.persistence.repository.UserJpaRepository;
 import jakarta.annotation.PostConstruct;
-import java.nio.charset.StandardCharsets;
 import java.security.Security;
 import java.util.List;
+import java.util.Map;
 import nl.martijndwars.webpush.Notification;
 import nl.martijndwars.webpush.PushService;
 import org.bouncycastle.jce.provider.BouncyCastleProvider;
@@ -28,6 +29,7 @@ public class PushNotificationService {
 
     private final PushSubscriptionJpaRepository repository;
     private final UserJpaRepository userRepository;
+    private final ObjectMapper objectMapper;
 
     @Value("${app.push.public-key:}")
     private String publicKey;
@@ -40,9 +42,14 @@ public class PushNotificationService {
 
     private PushService pushService;
 
-    public PushNotificationService(PushSubscriptionJpaRepository repository, UserJpaRepository userRepository) {
+    public PushNotificationService(
+            PushSubscriptionJpaRepository repository,
+            UserJpaRepository userRepository,
+            ObjectMapper objectMapper
+    ) {
         this.repository = repository;
         this.userRepository = userRepository;
+        this.objectMapper = objectMapper;
     }
 
     @PostConstruct
@@ -75,7 +82,21 @@ public class PushNotificationService {
             return;
         }
         List<PushSubscriptionEntity> subs = repository.findByUserId(userId);
-        String payload = String.format("{\"title\":\"%s\",\"body\":\"%s\",\"link\":\"%s\"}", title, body, link);
+        if (subs.isEmpty()) {
+            return;
+        }
+
+        byte[] payloadBytes;
+        try {
+            payloadBytes = objectMapper.writeValueAsBytes(Map.of(
+                    "title", title != null ? title : "",
+                    "body", body != null ? body : "",
+                    "link", link != null ? link : "/"
+            ));
+        } catch (Exception e) {
+            LOGGER.warn("Failed to serialize push payload: {}", e.getMessage());
+            return;
+        }
 
         for (PushSubscriptionEntity sub : subs) {
             try {
@@ -83,7 +104,7 @@ public class PushNotificationService {
                         sub.getEndpoint(),
                         sub.getP256dh(),
                         sub.getAuth(),
-                        payload.getBytes(StandardCharsets.UTF_8)
+                        payloadBytes
                 );
                 pushService.send(notification);
             } catch (Exception e) {
