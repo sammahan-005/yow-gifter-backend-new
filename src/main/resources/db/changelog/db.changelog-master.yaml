@@ -9,3 +9,5 @@ databaseChangeLog:
       file: db/changelog/004-notifications.yaml
   - include:
       file: db/changelog/005-appointments.yaml
+  - include:
+      file: db/changelog/006-google-auth.yaml

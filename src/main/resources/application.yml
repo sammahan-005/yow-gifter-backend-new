@@ -47,6 +47,8 @@ app:
     ttl-hours: ${FIFO_TTL_HOURS:48}
   cors:
     allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:3000,http://127.0.0.1:3000,https://yow-gifter.vercel.app,https://yow-gifter-frontend.vercel.app,https://*.vercel.app}
+  google:
+    client-id: ${GOOGLE_CLIENT_ID:}
   push:
     public-key: ${VAPID_PUBLIC_KEY:BO76U70mxoShu0zj9XePS7V7rH_6L6HL1qDc_-FfugxEOv7STe93iDRGGlQwWUDuXNKoYUZKQuLxEfwnErcHgrs}
     private-key: ${VAPID_PRIVATE_KEY:7qVeeLk7wmzm1uWTF5gsYAoxQJsyXMuKzhubJW6_yV8}

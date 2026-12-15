@@ -18,6 +18,7 @@
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/CreateDonationRequest.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/CreateReportRequest.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/DonationDto.java
+/home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/GoogleLoginRequest.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/HandoverCodeDto.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/LoginRequest.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/adapter/in/web/dto/MessageDto.java
@@ -84,6 +85,8 @@
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/domain/model/enums/ReportReason.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/domain/model/enums/RequestStatus.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/security/CustomUserDetailsService.java
+/home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/security/GoogleIdTokenVerifierImpl.java
+/home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/security/GoogleTokenVerifier.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/security/JwtAuthenticationFilter.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/security/JwtService.java
 /home/mahan-samuel/Bureau/Projets/YowGifter/yow-gifter-backend-new/src/main/java/com/yowyob/demo/security/SecurityConfig.java

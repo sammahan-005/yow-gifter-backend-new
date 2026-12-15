@@ -7,10 +7,12 @@ import com.yowyob.demo.adapter.in.web.dto.UserDto;
 import com.yowyob.demo.adapter.in.web.dto.UserPublicDto;
 import com.yowyob.demo.adapter.out.persistence.entity.UserEntity;
 import com.yowyob.demo.adapter.out.persistence.repository.UserJpaRepository;
+import com.yowyob.demo.security.GoogleTokenVerifier;
 import com.yowyob.demo.security.JwtService;
 import java.io.IOException;
 import java.io.InputStream;
 import java.util.Locale;
+import java.util.concurrent.ThreadLocalRandom;
 import javax.imageio.ImageIO;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -32,19 +34,22 @@ public class AuthService {
     private final JwtService jwtService;
     private final AuthenticationManager authenticationManager;
     private final UserDetailsService userDetailsService;
+    private final GoogleTokenVerifier googleTokenVerifier;
 
     public AuthService(
             UserJpaRepository userRepository,
             PasswordEncoder passwordEncoder,
             JwtService jwtService,
             AuthenticationManager authenticationManager,
-            UserDetailsService userDetailsService
+            UserDetailsService userDetailsService,
+            GoogleTokenVerifier googleTokenVerifier
     ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.jwtService = jwtService;
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
+        this.googleTokenVerifier = googleTokenVerifier;
     }
 
     @Transactional
@@ -85,6 +90,18 @@ public class AuthService {
 
     public AuthResponse login(LoginRequest request) {
         String identifier = request.email().trim();
+
+        userRepository.findByEmail(identifier.toLowerCase(Locale.ROOT))
+                .or(() -> userRepository.findByUsername(identifier))
+                .ifPresent(existing -> {
+                    if (existing.getPasswordHash() == null || existing.getPasswordHash().isBlank()) {
+                        throw new ResponseStatusException(
+                                HttpStatus.UNAUTHORIZED,
+                                "Ce compte utilise la connexion Google. Veuillez vous connecter avec Google."
+                        );
+                    }
+                });
+
         try {
             authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(identifier, request.password())
@@ -101,6 +118,95 @@ public class AuthService {
         String token = jwtService.generateToken(userDetails);
 
         return new AuthResponse(token, DtoMapper.toUserDto(user));
+    }
+
+    @Transactional
+    public AuthResponse loginWithGoogle(String idToken) {
+        GoogleTokenVerifier.GoogleUserInfo googleUser = googleTokenVerifier.verify(idToken);
+        String normalizedEmail = googleUser.email().trim().toLowerCase(Locale.ROOT);
+
+        UserEntity user = userRepository.findByGoogleId(googleUser.sub())
+                .or(() -> userRepository.findByEmail(normalizedEmail))
+                .map(existing -> linkExistingGoogleUser(existing, googleUser))
+                .orElseGet(() -> createGoogleUser(normalizedEmail, googleUser));
+
+        UserDetails userDetails = userDetailsService.loadUserByUsername(user.getEmail());
+        String token = jwtService.generateToken(userDetails);
+
+        return new AuthResponse(token, DtoMapper.toUserDto(user));
+    }
+
+    private UserEntity linkExistingGoogleUser(UserEntity existing, GoogleTokenVerifier.GoogleUserInfo googleUser) {
+        boolean changed = false;
+        if (existing.getGoogleId() == null) {
+            existing.setGoogleId(googleUser.sub());
+            changed = true;
+        }
+        if (!existing.isVerified()) {
+            existing.setVerified(true);
+            changed = true;
+        }
+        if ((existing.getAvatarUrl() == null || existing.getAvatarUrl().isBlank())
+                && googleUser.picture() != null && !googleUser.picture().isBlank()) {
+            existing.setAvatarUrl(googleUser.picture());
+            changed = true;
+        }
+        if ((existing.getFirstName() == null || existing.getFirstName().isBlank())
+                && googleUser.givenName() != null && !googleUser.givenName().isBlank()) {
+            existing.setFirstName(googleUser.givenName().trim());
+            changed = true;
+        }
+        if ((existing.getLastName() == null || existing.getLastName().isBlank())
+                && googleUser.familyName() != null && !googleUser.familyName().isBlank()) {
+            existing.setLastName(googleUser.familyName().trim());
+            changed = true;
+        }
+        return changed ? userRepository.save(existing) : existing;
+    }
+
+    private UserEntity createGoogleUser(String normalizedEmail, GoogleTokenVerifier.GoogleUserInfo googleUser) {
+        String username = generateUniqueUsername(normalizedEmail, googleUser.givenName());
+        String firstName = (googleUser.givenName() != null && !googleUser.givenName().isBlank())
+                ? googleUser.givenName().trim()
+                : username;
+        String lastName = googleUser.familyName() != null ? googleUser.familyName().trim() : "";
+
+        UserEntity user = new UserEntity();
+        user.setEmail(normalizedEmail);
+        user.setGoogleId(googleUser.sub());
+        user.setAuthProvider("GOOGLE");
+        user.setPasswordHash(null);
+        user.setUsername(username);
+        user.setFirstName(firstName);
+        user.setLastName(lastName);
+        user.setCity("Yaoundé");
+        user.setNeighborhood("Melen");
+        if (googleUser.picture() != null && !googleUser.picture().isBlank()) {
+            user.setAvatarUrl(googleUser.picture());
+        }
+        user.setVerified(true);
+
+        return userRepository.save(user);
+    }
+
+    private String generateUniqueUsername(String email, String givenName) {
+        String baseSource = (givenName != null && !givenName.isBlank())
+                ? givenName
+                : email.substring(0, email.indexOf('@'));
+        String base = baseSource.replaceAll("[^a-zA-Z0-9_-]", "").toLowerCase(Locale.ROOT);
+        if (base.length() < 3) {
+            base = "gifter";
+        }
+        if (base.length() > 24) {
+            base = base.substring(0, 24);
+        }
+
+        String candidate = base;
+        while (userRepository.existsByUsername(candidate)) {
+            int suffix = ThreadLocalRandom.current().nextInt(1000, 9999);
+            candidate = base + "_" + suffix;
+        }
+        return candidate;
     }
 
     public UserDto getCurrentUser(String email) {

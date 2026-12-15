@@ -1,6 +1,7 @@
 package com.yowyob.demo.adapter.in.web.controller;
 
 import com.yowyob.demo.adapter.in.web.dto.AuthResponse;
+import com.yowyob.demo.adapter.in.web.dto.GoogleLoginRequest;
 import com.yowyob.demo.adapter.in.web.dto.LoginRequest;
 import com.yowyob.demo.adapter.in.web.dto.RegisterRequest;
 import com.yowyob.demo.adapter.in.web.dto.UserDto;
@@ -35,6 +36,12 @@ public class AuthController {
     @Operation(summary = "Se connecter et obtenir un jeton JWT")
     public ResponseEntity<AuthResponse> login(@Valid @RequestBody LoginRequest request) {
         return ResponseEntity.ok(authService.login(request));
+    }
+
+    @PostMapping("/google")
+    @Operation(summary = "Se connecter ou s'inscrire avec Google")
+    public ResponseEntity<AuthResponse> googleLogin(@Valid @RequestBody GoogleLoginRequest request) {
+        return ResponseEntity.ok(authService.loginWithGoogle(request.idToken()));
     }
 
     @GetMapping("/me")
