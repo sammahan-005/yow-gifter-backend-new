@@ -32,17 +32,29 @@ public class AppointmentController {
         return ResponseEntity.ok(appointmentService.getMyAppointments(userDetails.getUsername()));
     }
 
+    public record ScheduleAppointmentRequest(
+            Instant scheduledAt,
+            String location,
+            Double latitude,
+            Double longitude
+    ) {}
+
     @PutMapping("/conversations/{id}/appointment")
     @Operation(summary = "Planifier ou mettre à jour le rendez-vous d'une conversation")
     public ResponseEntity<AppointmentDto> scheduleAppointment(
             @PathVariable Long id,
-            @RequestBody Map<String, String> body,
+            @RequestBody ScheduleAppointmentRequest body,
             @AuthenticationPrincipal UserDetails userDetails
     ) {
-        Instant scheduledAt = Instant.parse(body.get("scheduledAt"));
-        String location = body.get("location");
         return ResponseEntity.ok(
-                appointmentService.schedule(id, scheduledAt, location, userDetails.getUsername())
+                appointmentService.schedule(
+                        id,
+                        body.scheduledAt(),
+                        body.location(),
+                        body.latitude(),
+                        body.longitude(),
+                        userDetails.getUsername()
+                )
         );
     }
 

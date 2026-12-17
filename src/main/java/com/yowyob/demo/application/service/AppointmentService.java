@@ -73,11 +73,32 @@ public class AppointmentService {
 
     @Transactional
     public AppointmentDto schedule(Long conversationId, Instant scheduledAt, String location, String userEmail) {
+        return schedule(conversationId, scheduledAt, location, null, null, userEmail);
+    }
+
+    @Transactional
+    public AppointmentDto schedule(
+            Long conversationId,
+            Instant scheduledAt,
+            String location,
+            Double latitude,
+            Double longitude,
+            String userEmail
+    ) {
         if (scheduledAt == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La date du rendez-vous est obligatoire.");
         }
         if (location == null || location.isBlank()) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Le lieu du rendez-vous est obligatoire.");
+        }
+        if ((latitude == null) != (longitude == null)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "La latitude et la longitude doivent être fournies ensemble.");
+        }
+        if (latitude != null && (!Double.isFinite(latitude) || latitude < -90.0 || latitude > 90.0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Latitude invalide.");
+        }
+        if (longitude != null && (!Double.isFinite(longitude) || longitude < -180.0 || longitude > 180.0)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Longitude invalide.");
         }
 
         UserEntity user = getUserByEmail(userEmail);
@@ -100,6 +121,8 @@ public class AppointmentService {
 
         appointment.setScheduledAt(scheduledAt);
         appointment.setLocation(location.trim());
+        appointment.setLatitude(latitude);
+        appointment.setLongitude(longitude);
         appointment.setStatus(AppointmentStatus.SCHEDULED);
         appointment.setReminderSent(false);
         appointment = appointmentRepository.save(appointment);
@@ -253,6 +276,8 @@ public class AppointmentService {
                 c.getDonation().getStatus().name(),
                 appointment.getScheduledAt(),
                 appointment.getLocation(),
+                appointment.getLatitude(),
+                appointment.getLongitude(),
                 appointment.getStatus().name(),
                 isDonor ? "DONOR" : "BENEFICIARY",
                 DtoMapper.toUserPublicDto(other),

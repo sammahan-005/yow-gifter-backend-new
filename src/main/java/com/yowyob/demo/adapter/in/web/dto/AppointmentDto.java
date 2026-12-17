@@ -11,6 +11,8 @@ public record AppointmentDto(
         String donationStatus,
         Instant scheduledAt,
         String location,
+        Double latitude,
+        Double longitude,
         String status,
         String role,
         UserPublicDto counterpart,

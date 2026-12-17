@@ -158,5 +158,38 @@ class AppointmentServiceTest {
         assertThrows(ResponseStatusException.class,
                 () -> appointmentService.confirmHandover(30L, "WRONG999", "donor@yowgifter.cm"));
     }
+
+    @Test
+    void scheduleWithCoordinatesPersistsLatitudeAndLongitude() {
+        Instant when = Instant.now().plus(2, ChronoUnit.HOURS);
+        when(userRepository.findByEmail("donor@yowgifter.cm")).thenReturn(Optional.of(donor));
+        when(conversationRepository.findById(20L)).thenReturn(Optional.of(conversation));
+        when(appointmentRepository.findByConversationId(20L)).thenReturn(Optional.empty());
+        when(appointmentRepository.save(any(AppointmentEntity.class))).thenAnswer(inv -> {
+            AppointmentEntity a = inv.getArgument(0);
+            a.setId(31L);
+            return a;
+        });
+        when(donationImageRepository.findByDonationIdOrderByCreatedAtAsc(10L)).thenReturn(List.of());
+
+        AppointmentDto dto = appointmentService.schedule(
+                20L, when, "Poste de Melen", 3.8667, 11.5167, "donor@yowgifter.cm"
+        );
+
+        assertEquals(3.8667, dto.latitude());
+        assertEquals(11.5167, dto.longitude());
+    }
+
+    @Test
+    void scheduleWithPartialOrInvalidCoordinatesThrowsBadRequest() {
+        Instant when = Instant.now().plus(2, ChronoUnit.HOURS);
+
+        assertThrows(ResponseStatusException.class,
+                () -> appointmentService.schedule(20L, when, "Melen", 3.8667, null, "donor@yowgifter.cm"));
+        assertThrows(ResponseStatusException.class,
+                () -> appointmentService.schedule(20L, when, "Melen", 95.0, 11.5, "donor@yowgifter.cm"));
+        assertThrows(ResponseStatusException.class,
+                () -> appointmentService.schedule(20L, when, "Melen", 3.8, 190.0, "donor@yowgifter.cm"));
+    }
 }
 
