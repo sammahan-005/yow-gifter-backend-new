@@ -1,0 +1,11 @@
+databaseChangeLog:
+  - changeSet:
+      id: 007-appointment-coordinates
+      author: yow-gifter
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE appointments ADD COLUMN IF NOT EXISTS latitude DOUBLE PRECISION;
+              ALTER TABLE appointments ADD COLUMN IF NOT EXISTS longitude DOUBLE PRECISION;
+

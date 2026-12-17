@@ -11,3 +11,5 @@ databaseChangeLog:
       file: db/changelog/005-appointments.yaml
   - include:
       file: db/changelog/006-google-auth.yaml
+  - include:
+      file: db/changelog/007-appointment-coordinates.yaml
